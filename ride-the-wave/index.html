@@ -100,7 +100,7 @@ header{padding-block:4px 8px;gap:2px 14px}h1{font-size:18px}header>div{width:100
 .acts{flex-wrap:nowrap;gap:5px}.acts button{flex:1 1 auto;padding:6px 4px;font-size:15px}#deal{flex-grow:2.4;font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.card,.won #result{animation:none}}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#ffd15c}
+body{padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),30px)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#ffd15c}
 button{touch-action:manipulation}
 #splash{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#000;color:#fff}#splash[open]{display:grid;place-content:center;justify-items:center;gap:22px}
 #splash img{width:min(92vw,68vh,560px);height:auto;display:block}#splash button{background:#ffd15c;color:#2b1c00;border:0;font-size:20px;font-weight:700;min-height:54px;padding:10px 64px}#splash p{font-size:14px;color:#cfd8e3}

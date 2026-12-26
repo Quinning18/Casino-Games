@@ -60,7 +60,8 @@ def page(src, title, css, edits=()):
         r(a, b)
     return s
 
-SAFE = 'body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#ffd15c}\n'
+# iOS blurs a strip just below the clock in home screen apps, so start up to 30px lower where there is an inset
+SAFE = 'body{padding:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),30px)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}a{color:#ffd15c}\n'
 SPLASH = '''button{touch-action:manipulation}
 #splash{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#000;color:#fff}#splash[open]{display:grid;place-content:center;justify-items:center;gap:22px}
 #splash img{width:min(92vw,68vh,560px);height:auto;display:block}#splash button{background:#ffd15c;color:#2b1c00;border:0;font-size:20px;font-weight:700;min-height:54px;padding:10px 64px}#splash p{font-size:14px;color:#cfd8e3}
