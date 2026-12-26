@@ -70,6 +70,8 @@ ol{padding-left:22px;margin:12px 0;max-width:68ch}
 .chip[aria-pressed=true]{translate:0 -6px;outline:3px solid var(--accent);outline-offset:4px}
 .acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#deal{background:var(--accent);color:#2b1c00;border:0;padding-inline:34px;font-weight:700}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin-top:18px}.set label{font-size:14px;color:var(--soft)}
+#dbl{display:flex;align-items:center;gap:8px;min-height:40px;margin-block:-5px;font-size:15px;white-space:nowrap;cursor:pointer}#dbl[hidden]{display:none}#dbl b{font-weight:600}#dbl.on b{background:var(--accent);color:#2b1c00;border-radius:6px;padding:1px 8px}
+#x2{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;margin:0;border-radius:14px;border:2px solid #9fb9ba;background:#0b2b2f;position:relative;cursor:pointer}#x2::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#dfe9e9;transition:transform .15s}#x2:checked{background:#15823f;border-color:#7dffa8}#x2:checked::before{transform:translateX(18px);background:#fff}
 .set label.ck{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}.ck input{width:22px;height:22px;accent-color:var(--accent)}
 section{padding-block:clamp(26px,4vw,48px)}
 .paper{background:#fff;color:#14272a;padding:12px;border-radius:10px;overflow-x:auto;color-scheme:light}
@@ -103,7 +105,7 @@ button{touch-action:manipulation}
 #splash{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#000;color:#fff}#splash[open]{display:grid;place-content:center;justify-items:center;gap:22px}
 #splash img{width:min(92vw,68vh,560px);height:auto;display:block}#splash button{background:#ffd15c;color:#2b1c00;border:0;font-size:20px;font-weight:700;min-height:54px;padding:10px 64px}#splash p{font-size:14px;color:#cfd8e3}
 </style></head><body>
-<header><h1>Ride the Wave <mark id="dbl" hidden>Bets ×2</mark></h1><div><button id="edit" aria-expanded="false" aria-controls="buyform"><span>Chips <u>Change</u></span><strong id="bank"></strong></button><span>On the table<strong id="bet"></strong></span><span>Shoe left<strong id="left"></strong></span><button id="reset">Reset</button></div>
+<header><h1>Ride the Wave</h1><label id="dbl"><b id="x2t"></b><input type="checkbox" role="switch" id="x2" aria-label="Double bets at 2× money"></label><div><button id="edit" aria-expanded="false" aria-controls="buyform"><span>Chips <u>Change</u></span><strong id="bank"></strong></button><span>On the table<strong id="bet"></strong></span><span>Shoe left<strong id="left"></strong></span><button id="reset">Reset</button></div>
 <form id="buyform" hidden novalidate><label for="buy">How much are you buying in for?</label><div><b>$</b><input id="buy" type="number" inputmode="numeric" min="5" max="100000" step="1"><button id="buyin">Buy in</button><button type="button" id="cancel">Cancel</button></div><p id="buynote" role="status"></p></form></header>
 <main>
 <div class="table">
@@ -124,7 +126,6 @@ button{touch-action:manipulation}
  <label>Walk away when up<select id="goal"><option value="0">No alert</option><option value="20">$20</option><option value="50">$50</option><option value="100">$100</option><option value="150">$150</option><option value="200">$200</option></select></label>
  <label class="ck"><input type="checkbox" id="quiz">Quiz me on draws</label>
  <label class="ck"><input type="checkbox" id="coach">Ride the wave coach</label>
- <label class="ck"><input type="checkbox" id="x2">Double bets at 2× money</label>
 </div>
 </main>
 <section id="how"><h2>How ride the wave works</h2><p><a href="cheatsheet.html">Open the cheat sheet</a></p><ol>
@@ -137,7 +138,7 @@ button{touch-action:manipulation}
 <li><b>Win-back.</b> If you lose the $5 bet while climbing, bet $25. Win and you’re back at $5. Lose and you drop $5 at a time, adding $5 after each win. Once you win at $25, go back to $5 and start a new climb.</li>
 <li><b>Second win-back.</b> If you lose the $5 at the bottom of a win-back, start another at $25. Win at $25 to clear it, then go to $5 and climb to $25 again to clear the first.</li>
 <li><b>Ties.</b> You keep your bet. Double it once on the same side.</li>
-<li><b>Bets double.</b> When your chips reach twice your buy-in, every step and chip is worth double. Fall below your buy-in and they go back to normal until you reach twice your buy-in again. You can switch this off in the settings.</li></ol>
+<li><b>Bets double.</b> When your chips reach twice your buy-in, every step and chip is worth double. Fall below your buy-in and they go back to normal until you reach twice your buy-in again. The switch at the top turns this on or off.</li></ol>
 <p class="note">Turn on Ride the wave coach and it works all this out for you. No betting system beats the house over time, so practice stopping, too.</p></section>
 <section><h2>This session</h2><div class="stats" id="stats"></div>
  <div class="two"><div><h3>Bead plate: every hand in order</h3><div class="paper"><div class="road" id="bead"></div></div></div>
@@ -228,7 +229,7 @@ const tip=()=>{if(S.done)return;const w=S.road.filter(x=>x!='T').at(-1);return w
 const setMult=()=>S.mult=!S.coach||!S.x2?1:S.bank>=2*S.buy?2:S.bank<S.buy?1:S.mult;
 const placed=t=>t&&S.bets[t.k]==t.a&&!S.bets[t.k=='player'?'banker':'player'];
 function coach(){
-  $('wave').hidden=!S.coach;$('dbl').hidden=S.mult==1;if(!S.coach)return;
+  $('wave').hidden=!S.coach;$('dbl').hidden=!S.coach;$('dbl').className=S.mult==2?'on':'';$('x2t').textContent=S.mult==2?'Bets doubled':'Double at $'+(2*S.buy).toLocaleString('en-US');if(!S.coach)return;
   const t=tip(),{l,m,d=1,f}=S.wv,$$=n=>money(n*5*S.mult),at=m=='down'?9-l:l-1,short=t&&t.a>S.bank+.001;
   // nine stairs: up to the top one, then down
   $('rungs').className=m;$('rungs').setAttribute('aria-label',`Step ${$$(l)}, ${m=='down'?'coming down':m=='up'?'going up':'winning back'}`);
@@ -329,7 +330,7 @@ $('game').onchange=e=>{S.game=e.target.value;S.bets={};S.hist=[];S.prev=Object.f
 for(const i of['min','speed'])$(i).onchange=e=>{S[i]=+e.target.value;save()};
 $('goal').onchange=e=>{S.goal=+e.target.value;S.hit=false;save()};
 $('quiz').onchange=e=>{S.quiz=e.target.checked;save()};
-$('x2').onchange=e=>{S.x2=e.target.checked;const m=S.mult;if(setMult()!=m){S.bets={};S.hist=[];S.from=0;say(S.mult==2?'Your bets are doubled now.':'Your bets are back to normal.')}draw()};
+$('x2').onchange=e=>{S.x2=e.target.checked;const m=S.mult;if(setMult()!=m){S.bets={};S.hist=[];S.from=0;say(S.mult==2?'Your bets are doubled now.':'Your bets are back to normal.')}else say(S.x2?`Your bets will double when you reach $${(2*S.buy).toLocaleString('en-US')}.`:'Doubling is off. Your bets stay normal.');draw()};
 $('coach').onchange=e=>{S.coach=e.target.checked;S.wv={l:1,m:'up'};S.mult=1;setMult();S.tied=false;S.from=0;if(S.coach)S.chip=5;if(S.coach&&S.min>5)$('min').value=S.min=5;draw()};
 $('place').onclick=()=>{const t=tip();if(t&&!busy)setBets({[t.k]:t.a})};
 function reset(){disarm();const buy=Math.round(+$('buy').value);

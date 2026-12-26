@@ -66,7 +66,7 @@ SPLASH = '''button{touch-action:manipulation}
 #splash img{width:min(92vw,68vh,560px);height:auto;display:block}#splash button{background:#ffd15c;color:#2b1c00;border:0;font-size:20px;font-weight:700;min-height:54px;padding:10px 64px}#splash p{font-size:14px;color:#cfd8e3}
 '''
 game = page(SRC / 'index.html', 'Ride the Wave', SAFE + SPLASH, [
-    ('<h1>Baccarat practice table', '<h1>Ride the Wave'),
+    ('<h1>Baccarat practice', '<h1>Ride the Wave'),
     ('<section id="how"><h2>How ride the wave works</h2>', '<section id="how"><h2>How ride the wave works</h2><p><a href="cheatsheet.html">Open the cheat sheet</a></p>'),
     ('</body>', '''<footer><section><p class="note">A practice game with play money only. If gambling stops being fun, call 1-800-GAMBLER (US) for free, confidential help.</p></section></footer>
 <dialog id="splash" aria-label="Ride the Wave Baccarat"><img src="art.jpg" width="900" height="900" alt="Ride the Wave Baccarat"><button id="play">Play</button><p>Practice with play money</p></dialog>
