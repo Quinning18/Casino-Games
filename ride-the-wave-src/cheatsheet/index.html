@@ -39,8 +39,8 @@ small{display:block;font-size:14px;color:var(--soft);max-width:75ch}
 <li><b>You lose the $20 as well</b><span>Keep dropping $5 per loss: $15, $10, $5. Each win adds $5. Once you win at $25, go back to $5 and start a new climb.</span></li>
 <li><b>You lose that last $5 too</b><span>Start a 2nd win-back at $25. Win at $25 to clear it, then climb from $5 to $25 again to clear the 1st.</span></li>
 <li><b>It’s a tie</b><span>You keep your bet. Double it once on the same side, then return to the stairs.</span></li>
-<li><b>You finish the stairs</b><span>Win the last $5 and a downhill run starts at $25. Wins drop $5, losses add $5. Lose the $25, and bet $5. Win the $5, and go back to $25.</span></li>
-<li><b>A downhill slides from $5 back up to $25, and that loses too</b><span>You’re back on the main ladder: $20, then $15, $10 and $5 if you keep losing. Win, and climb again.</span></li>
+<li><b>You finish the stairs</b><span>Win the last $5 and Downhill 1 starts at $25. Wins drop $5, losses add $5. Win the last $5 again, and start the next downhill at $25.</span></li>
+<li><b>You lose the $25 on a downhill</b><span>Bet $5 and drop back one downhill: 3 becomes 2, and 2 becomes 1. After Downhill 1, you’re on the main ladder coming down.</span></li>
 <li><b>Your $300 becomes $600</b><span>Double every step: $10 up to $50. Drop below $300, and go back to normal bets until you reach $600 again.</span></li></ul></section>
 <section class="exit"><h2>When to stop</h2><dl>
 <div><dt>+$100</dt><dd>Pocket $350: your $300 plus $50 profit. Play only with the rest.</dd></div>
@@ -48,8 +48,8 @@ small{display:block;font-size:14px;color:var(--soft);max-width:75ch}
 <div><dt>+$400</dt><dd>Big night. Cash out and leave.</dd></div>
 <div><dt>$0 left</dt><dd>If you can’t cover the next bet, you’re done. Don’t buy back in.</dd></div></dl></section>
 <section><h2>Know the odds</h2>
-<p>This doesn’t beat the casino. In 40,000 simulated sessions, players following this sheet finished ahead about 65% of the time, but about 28% lost $250 or more. The average was a loss of about $24.</p>
-<p>The stopping rules help most: without them, only 37% finished ahead. Bring only money you’re fine losing.</p>
+<p>This doesn’t beat the casino. In 40,000 simulated sessions, players following this sheet finished ahead about 65% of the time, but about 27% lost $250 or more. The average was a loss of about $22.</p>
+<p>The stopping rules help most: without them, only 38% finished ahead. Bring only money you’re fine losing.</p>
 <small>Bigger table minimum? Multiply everything. A $10 table means $10 to $50 bets, a $600 buy-in and doubled stopping points. Banker wins usually pay 5% less, so keep a few chips for commission.</small></section>
 <script>{document.getElementById('stairs').innerHTML=[1,2,3,4,5,4,3,2,1].map(n=>`<div class="${n==5?'top':''}"><b>$${n*5}</b><i style="height:${n*24}px"></i></div>`).join('')}</script>
 </body></html>
