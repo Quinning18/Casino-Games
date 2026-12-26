@@ -133,7 +133,7 @@ button{touch-action:manipulation}
 <li><b>Bet $5 on the side that won.</b> Stay with it until it loses, then switch to the other side.</li>
 <li><b>Climb the stairs.</b> Each win adds $5, up to $25. Each loss takes you back $5.</li>
 <li><b>Come back down.</b> After you win at $25, each win takes you down $5. Each loss sends you back up $5. If you lose at $25, bet $20, and keep dropping $5 for each loss after that until you win and climb again.</li>
-<li><b>Downhill runs.</b> Win that last $5 and Downhill 1 starts at $25. Each win drops $5 and each loss adds $5. Lose the $25 and go to $5. Win the $5 and the next downhill starts, back at $25.</li>
+<li><b>Downhill runs.</b> Win that last $5 and Downhill 1 starts at $25. Each win drops $5 and each loss adds $5. Lose the $25 and go to $5. Win the $5 and you’re back at $25. The downhill number goes up only when you win the $25 and make it all the way down past the $5.</li>
 <li><b>Falling back.</b> If a downhill loses its $5 and then slides all the way up and loses the $25, you’re back on the main ladder: $20, $15, $10, then the first $5.</li>
 <li><b>Win-back.</b> If you lose the $5 bet while climbing, bet $25. Win and you’re back at $5. Lose and you drop $5 at a time, adding $5 after each win. Once you win at $25, go back to $5 and start a new climb.</li>
 <li><b>Second win-back.</b> If you lose the $5 at the bottom of a win-back, start another at $25. Win at $25 to clear it, then go to $5 and climb to $25 again to clear the first.</li>
@@ -173,15 +173,16 @@ function pays(k,h,ez){ // profit per unit bet; 0 is a push, -1 a loss
 // "Ride the wave" ladder. l: rung 1-5 ($5-$25), m: up, down, or back (winning back a lost first bet)
 // d: how many win-backs are open; the newest is cleared first, by a win on the top rung
 // f: which downhill run this is, once the stairs have been finished. b: this run has lost its bottom rung since last winning the top one
-function wave({l,m,d=1,f,b},won){
+// c: this run has won its top rung since it last lost it. Only a run that came down from a won top rung counts as finished
+function wave({l,m,d=1,f,b,c},won){
   if(m=='back')return won?(l<5?{l:l+1,m,d}:d>1?{l:1,m,d:d-1}:{l:1,m:'up'}):l>1?{l:l-1,m,d}:{l:5,m,d:d+1};
   if(!won&&m=='down'){
-    if(l<5)return{l:l+1,m,f,b:f&&l==1?1:b}; // back up a rung
+    if(l<5)return{l:l+1,m,f,b:f&&l==1?1:b,c}; // back up a rung
     return f&&!b?{l:1,m,f}:{l:4,m:'up'}; // a downhill run gets one more go from the bottom; otherwise fall back down the main ladder
   }
   if(!won)return l==1?{l:5,m:'back'}:{l:l-1,m};
   if(m=='up')return l<5?{l:l+1,m}:{l:4,m:'down'};
-  return l==5?{l:4,m,f}:l>1?{l:l-1,m,f,b}:{l:5,m,f:(f||0)+1};
+  return l==5?{l:4,m,f,c:1}:l>1?{l:l-1,m,f,b,c}:{l:5,m,f:!f||c?(f||0)+1:f};
 }
 /*end*/
 const $=i=>document.getElementById(i),KEY='baccarat-practice-1',CUT=416-16;
@@ -313,7 +314,8 @@ async function deal(){
 }
 function start(d){
   let old=d&&d.shoe?d:null;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
-  S=old&&old.shoe?{...fresh(),...old}:fresh();if(!CHIPS.some(c=>c[0]==S.chip))S.chip=25;let t='Welcome back. Your chips and shoe are where you left them.';
+  S=old&&old.shoe?{...fresh(),...old}:fresh();if(old&&old.shoe&&!old.dh&&S.wv.f)S.wv={...S.wv,f:1};S.dh=1; // saves from before downhills were counted properly start over at 1
+  if(!CHIPS.some(c=>c[0]==S.chip))S.chip=25;let t='Welcome back. Your chips and shoe are where you left them.';
   if(!old||!old.shoe){S.bank=S.buy;t=shuffle()+' Tap Deal to begin.'}
   for(const i of['game','min','speed','buy','goal'])$(i).value=S[i];$('quiz').checked=S.quiz;$('coach').checked=S.coach;$('x2').checked=S.x2;
   hands([],[]);roads();draw();say(t);
