@@ -124,6 +124,7 @@ button{touch-action:manipulation}
  <label>Walk away when up<select id="goal"><option value="0">No alert</option><option value="20">$20</option><option value="50">$50</option><option value="100">$100</option><option value="150">$150</option><option value="200">$200</option></select></label>
  <label class="ck"><input type="checkbox" id="quiz">Quiz me on draws</label>
  <label class="ck"><input type="checkbox" id="coach">Ride the wave coach</label>
+ <label class="ck"><input type="checkbox" id="x2">Double bets at 2× money</label>
 </div>
 </main>
 <section id="how"><h2>How ride the wave works</h2><p><a href="cheatsheet.html">Open the cheat sheet</a></p><ol>
@@ -136,7 +137,7 @@ button{touch-action:manipulation}
 <li><b>Win-back.</b> If you lose the $5 bet while climbing, bet $25. Win and you’re back at $5. Lose and you drop $5 at a time, adding $5 after each win. Once you win at $25, go back to $5 and start a new climb.</li>
 <li><b>Second win-back.</b> If you lose the $5 at the bottom of a win-back, start another at $25. Win at $25 to clear it, then go to $5 and climb to $25 again to clear the first.</li>
 <li><b>Ties.</b> You keep your bet. Double it once on the same side.</li>
-<li><b>Bets double.</b> When your chips reach twice your buy-in, every step and chip is worth double.</li></ol>
+<li><b>Bets double.</b> When your chips reach twice your buy-in, every step and chip is worth double. Fall below your buy-in and they go back to normal until you reach twice your buy-in again. You can switch this off in the settings.</li></ol>
 <p class="note">Turn on Ride the wave coach and it works all this out for you. No betting system beats the house over time, so practice stopping, too.</p></section>
 <section><h2>This session</h2><div class="stats" id="stats"></div>
  <div class="two"><div><h3>Bead plate: every hand in order</h3><div class="paper"><div class="road" id="bead"></div></div></div>
@@ -196,7 +197,7 @@ function shuffle(){
   return `New shoe. The dealer turns a ${label(d[0])} and burns ${val(d[0])||10} more.`;
 }
 const label=c=>['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][c%13]+'♠♥♦♣'[c/13|0];
-const fresh=o=>({game:'std',min:5,coach:true,wv:{l:1,m:'up'},mult:1,tied:false,from:0,won:false,goal:150,hit:false,speed:900,buy:1000,quiz:false,chip:5,...o,bets:{},hist:[],prev:{},hands:0,wagered:0,theo:0,comm:0,right:0,asked:0});
+const fresh=o=>({game:'std',min:5,coach:true,wv:{l:1,m:'up'},mult:1,tied:false,x2:true,from:0,won:false,goal:150,hit:false,speed:900,buy:1000,quiz:false,chip:5,...o,bets:{},hist:[],prev:{},hands:0,wagered:0,theo:0,comm:0,right:0,asked:0});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 // net: what the hand won or lost, when you had a bet on it
 const say=(t,net)=>{$('msg').textContent=t;$('result').textContent=net==null?'':net>0?'Win +'+money(net):net<0?'Lost '+money(-net):'Even';document.querySelector('.table').classList.toggle('won',net>0)};
@@ -223,6 +224,8 @@ function roads(){
   for(const i of['bead','big']){const e=$(i);e.style.minWidth='100%';e.parentNode.scrollLeft=1e6}
 }
 const tip=()=>{if(S.done)return;const w=S.road.filter(x=>x!='T').at(-1);return w&&{k:w=='P'?'player':'banker',a:S.wv.l*5*S.mult*(S.tied?2:1)}};
+// doubled bets start at twice the buy-in and stop below the buy-in; in between, nothing changes
+const setMult=()=>S.mult=!S.coach||!S.x2?1:S.bank>=2*S.buy?2:S.bank<S.buy?1:S.mult;
 const placed=t=>t&&S.bets[t.k]==t.a&&!S.bets[t.k=='player'?'banker':'player'];
 function coach(){
   $('wave').hidden=!S.coach;$('dbl').hidden=S.mult==1;if(!S.coach)return;
@@ -246,7 +249,7 @@ function draw(){
   $('chips').innerHTML=CHIPS.map(([v,c])=>`<button class="chip" id="chip-${v}" style="--c:${c}" data-v="${v}" aria-pressed="${v==S.chip}">$${v*S.mult}</button>`).join('');
   $('deal').textContent=S.done?'New shoe':'Deal';$('deal').classList.toggle('later',!!hint);
   for(const i of['undo','clear','double'])$(i).disabled=busy||!on;
-  $('rebet').disabled=busy||!sum(S.prev);$('deal').disabled=$('reset').disabled=$('edit').disabled=$('buyin').disabled=$('game').disabled=$('min').disabled=$('coach').disabled=busy;
+  $('rebet').disabled=busy||!sum(S.prev);$('deal').disabled=$('reset').disabled=$('edit').disabled=$('buyin').disabled=$('game').disabled=$('min').disabled=$('x2').disabled=$('coach').disabled=busy;
   const net=r2(S.bank-S.buy);
   $('stats').innerHTML=[[(net>0?'+':'')+money(net),'won or lost'],[S.hands,'hands dealt'],[money(S.wagered),'total bet'],[money(r2(S.theo)),'expected cost of those bets'],...(S.comm?[[money(r2(S.comm)),'commission paid']]:[]),...(S.asked?[[S.right+' of '+S.asked,'draws called right']]:[])].map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('');
   $('chart').innerHTML='<tr><th>Banker</th>'+[...'0123456789'].map(x=>`<th>${x}</th>`).join('')+'</tr>'+[2,3,4,5,6,7].map(b=>`<tr><th>${b==2?'0 to 2':b}</th>`+[...Array(10).keys()].map(x=>{const d=bankerDraws(b,x);return`<td class="${d?'d':''} ${show&&Math.max(show[0],2)==b&&show[1]==x?'now':''}">${d?'D':'S'}</td>`}).join('')+'</tr>').join('');
@@ -290,13 +293,14 @@ async function deal(){
   if(follow)S.tied=h.w=='T'; // a tie doubles the next bet once, then the ladder carries on
   if(h.w!='T'){S.from=follow?S.wv.l*5*S.mult:0;S.won=(h.w=='P')==(sug?.k=='player')} // so the coach can say why it moved
   if(follow&&h.w!='T')S.wv=wave(S.wv,(h.w=='P')==(sug.k=='player'));
-  const up=S.coach&&S.mult==1&&S.bank>=2*S.buy;if(up)S.mult=2;
+  const m0=S.mult,up=setMult()>m0,back=S.mult<m0;
   if(sum(bets))S.prev=bets;S.bets={};S.hist=[];
   let t=h.w=='T'?`Tie, ${h.x} all.`:`${h.w=='P'?'Player':'Banker'} wins, ${Math.max(h.x,h.y)} over ${Math.min(h.x,h.y)}.`;
   if(h.w=='T'&&main.length)t+=' Player and Banker bets push.';
   if(S.game=='ez'&&bets.banker&&h.w=='B'&&pays('banker',h,true)==0)t+=' Banker pushes on a three-card 7.';
   if(S.pos>=CUT){t+=S.last?' That was the last hand of the shoe.':' The cut card is out: one more hand.';if(S.last)S.done=true;S.last=true}
   if(S.bank<S.min)t+=' You’re below the table minimum. Reset the table to buy in again.';
+  if(back)t+=' You’re below your buy-in, so your bets go back to normal.';
   if(up)t+=' You’ve doubled your buy-in, so every step and chip now counts double.';
   const quit=S.goal&&!S.hit&&S.bank-S.buy>=S.goal;if(quit){S.hit=true;t+=` You’re up ${money(r2(S.bank-S.buy))}. That’s your goal, so it’s time to walk away.`}
   if(S.coach)S.chip=S.wv.l*5;
@@ -310,7 +314,7 @@ function start(d){
   let old=d&&d.shoe?d:null;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
   S=old&&old.shoe?{...fresh(),...old}:fresh();if(!CHIPS.some(c=>c[0]==S.chip))S.chip=25;let t='Welcome back. Your chips and shoe are where you left them.';
   if(!old||!old.shoe){S.bank=S.buy;t=shuffle()+' Tap Deal to begin.'}
-  for(const i of['game','min','speed','buy','goal'])$(i).value=S[i];$('quiz').checked=S.quiz;$('coach').checked=S.coach;
+  for(const i of['game','min','speed','buy','goal'])$(i).value=S[i];$('quiz').checked=S.quiz;$('coach').checked=S.coach;$('x2').checked=S.x2;
   hands([],[]);roads();draw();say(t);
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -325,11 +329,12 @@ $('game').onchange=e=>{S.game=e.target.value;S.bets={};S.hist=[];S.prev=Object.f
 for(const i of['min','speed'])$(i).onchange=e=>{S[i]=+e.target.value;save()};
 $('goal').onchange=e=>{S.goal=+e.target.value;S.hit=false;save()};
 $('quiz').onchange=e=>{S.quiz=e.target.checked;save()};
-$('coach').onchange=e=>{S.coach=e.target.checked;S.wv={l:1,m:'up'};S.mult=1;S.tied=false;S.from=0;if(S.coach)S.chip=5;if(S.coach&&S.min>5)$('min').value=S.min=5;draw()};
+$('x2').onchange=e=>{S.x2=e.target.checked;const m=S.mult;if(setMult()!=m){S.bets={};S.hist=[];S.from=0;say(S.mult==2?'Your bets are doubled now.':'Your bets are back to normal.')}draw()};
+$('coach').onchange=e=>{S.coach=e.target.checked;S.wv={l:1,m:'up'};S.mult=1;setMult();S.tied=false;S.from=0;if(S.coach)S.chip=5;if(S.coach&&S.min>5)$('min').value=S.min=5;draw()};
 $('place').onclick=()=>{const t=tip();if(t&&!busy)setBets({[t.k]:t.a})};
 function reset(){disarm();const buy=Math.round(+$('buy').value);
   if(!(buy>=S.min&&buy<=100000)){$('buynote').textContent=`Enter an amount from ${money(S.min)} to $100,000.`;$('buy').focus();return false}
-  $('buy').value=buy;const{game,min,speed,quiz,chip,coach,goal}=S;$('ask').innerHTML='';S=fresh({game,min,speed,quiz,chip,coach,goal,buy});S.bank=S.buy;show=null;const t=shuffle();hands([],[]);roads();draw();say(`You bought in for ${money(S.buy)}. `+t)}
+  $('buy').value=buy;const{game,min,speed,quiz,chip,coach,goal,x2}=S;$('ask').innerHTML='';S=fresh({game,min,speed,quiz,chip,coach,goal,x2,buy});S.bank=S.buy;show=null;const t=shuffle();hands([],[]);roads();draw();say(`You bought in for ${money(S.buy)}. `+t)}
 let armed=0;
 function disarm(){clearTimeout(armed);armed=0;$('reset').textContent='Reset';$('reset').classList.remove('sure')}
 $('reset').onclick=()=>{ // a second tap confirms, once there is something to lose
